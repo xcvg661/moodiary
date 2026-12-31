@@ -19,8 +19,12 @@ RUN apt-get update \
         libblkid1 \
         liblzma5 \
         libgl1 \
+        libgl1-mesa-dri \
         libegl1 \
         libgles2 \
+        libsecret-1-0 \
+        libjsoncpp25 \
+        libnotify4 \
         xvfb \
     && rm -rf /var/lib/apt/lists/*
 

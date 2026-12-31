@@ -8,6 +8,8 @@
 
 <p align="center"><a href="https://moodiary.net" target="_blank">Docs</a> | QQ group: <a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=xGr0TNp_X1z3XEn09_iE_iGSLolQwl6Y&jump_from=webapi&authKey=ZmSb2oEd94FSXxBXRBq53hgTjjvcfmgkQrduB3uL12XtRylPmRlO2OdFz6R25tIo">760014526</a> | Telegram: <a target="_blank" href="https://t.me/openmoodiary">openmoodiary</a></p>
 
+> **This fork's custom edition**: adds a headless NAS companion (MCP / REST for AI to read, search and write diaries, plus a small web UI with random review) and a custom Android APK with a native random-review page. See [server/README.md](server/README.md).
+
 <p align="center">
   <img src="https://img.shields.io/github/downloads/ZhuJHua/moodiary/total?style=for-the-badge&color=ff7070">
   <img src="https://img.shields.io/github/stars/ZhuJHua/moodiary?style=for-the-badge&color=965f8a">

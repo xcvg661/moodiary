@@ -8,6 +8,8 @@
 
 <p align="center"><a href="https://moodiary.net" target="_blank">文档</a>丨QQ 群：<a target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=xGr0TNp_X1z3XEn09_iE_iGSLolQwl6Y&jump_from=webapi&authKey=ZmSb2oEd94FSXxBXRBq53hgTjjvcfmgkQrduB3uL12XtRylPmRlO2OdFz6R25tIo">760014526</a>丨Telegram：<a target="_blank" href="https://t.me/openmoodiary">openmoodiary</a></p>
 
+> **本 Fork 定制版**：新增 NAS 常驻服务（MCP / REST 接口让 AI 读写日记、轻量网页随机回顾）与定制安卓 APK（原生随机回顾入口）。部署与 AI 接入见 [server/README.md](server/README.md)。
+
 <p align="center">
   <img src="https://img.shields.io/github/downloads/ZhuJHua/moodiary/total?style=for-the-badge&color=ff7070">
   <img src="https://img.shields.io/github/stars/ZhuJHua/moodiary?style=for-the-badge&color=965f8a">
