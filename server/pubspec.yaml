@@ -1,0 +1,44 @@
+name: moodiary_server
+description: "Headless NAS companion for Moodiary: official WebDAV sync, REST/MCP API, and a small web review UI."
+publish_to: none
+version: 1.0.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ">=3.14.0"
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: 3.0.8 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
+  drift: 2.35.4 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
+  fast_core: 0.0.1
+  fast_crypto: 0.0.1
+  flutter_riverpod: 3.5.0 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
+  mcp_dart: 2.4.4
+  moodiary_content: 0.0.1
+  moodiary_data: 0.0.1
+  moodiary_files: 0.0.1
+  moodiary_i18n: 0.0.1
+  moodiary_logging: 0.0.1
+  moodiary_mcp: 0.0.1
+  moodiary_models: 0.0.1
+  moodiary_platform: 0.0.1
+  moodiary_storage: 0.0.1
+  moodiary_sync: 0.0.1
+  moodiary_tools: 0.0.1
+  path: 1.9.1 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
+  sqlite3: 3.9.2
+  synchronized: 3.6.1+1 # Managed by Melos, change it in the bootstrap config of the root pubspec.yaml
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/web/

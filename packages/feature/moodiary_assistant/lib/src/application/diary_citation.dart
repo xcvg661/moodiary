@@ -11,6 +11,7 @@ typedef DiaryCitation = ({String id, DiaryCitationKind kind});
 final Map<String, DiaryCitationKind> _kindByTool = {
   AssistantTool.searchDiaries.id: .read,
   AssistantTool.getDiary.id: .read,
+  AssistantTool.getRandomDiary.id: .read,
   AssistantTool.getDiaryLinks.id: .read,
   AssistantTool.createDiary.id: .created,
   AssistantTool.updateDiary.id: .updated,

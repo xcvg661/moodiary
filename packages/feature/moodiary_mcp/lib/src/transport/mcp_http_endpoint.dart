@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -16,6 +18,9 @@ class McpHttpEndpoint {
     DateTime Function()? now,
     InternetAddress? Function(HttpRequest)? remoteAddress,
     Future<List<String>> Function()? listLanHosts,
+    Set<String> allowedHosts = const {},
+    Set<String> allowedOrigins = const {},
+    bool allowPrivateNetworkHosts = false,
   }) : _now = now ?? DateTime.now,
        _listLanHosts =
            listLanHosts ??
@@ -25,7 +30,10 @@ class McpHttpEndpoint {
            }),
        _remoteAddress =
            remoteAddress ??
-           ((request) => request.connectionInfo?.remoteAddress);
+           ((request) => request.connectionInfo?.remoteAddress),
+       _configuredHosts = Set.unmodifiable({...allowedHosts}),
+       _configuredOrigins = Set.unmodifiable({...allowedOrigins}),
+       _allowPrivateNetworkHosts = allowPrivateNetworkHosts;
 
   static const maxIncomingMessageBytes = 24 * 1024 * 1024;
 
@@ -37,6 +45,9 @@ class McpHttpEndpoint {
   final DateTime Function() _now;
   final Future<List<String>> Function() _listLanHosts;
   final InternetAddress? Function(HttpRequest) _remoteAddress;
+  final Set<String> _configuredHosts;
+  final Set<String> _configuredOrigins;
+  final bool _allowPrivateNetworkHosts;
   void Function(List<Uri>)? onEndpointsChanged;
   final Map<String, _AuthFailures> _authFailures = {};
   final Map<String, _Connection> _sessions = {};
@@ -87,7 +98,13 @@ class McpHttpEndpoint {
   }
 
   void _setHosts(HttpServer http, List<String> lanHosts) {
-    final hosts = <String>{'localhost', '127.0.0.1', '[::1]', ...lanHosts};
+    final hosts = <String>{
+      'localhost',
+      '127.0.0.1',
+      '[::1]',
+      ...lanHosts,
+      ..._configuredHosts,
+    };
     _allowedHosts
       ..clear()
       ..addAll({
@@ -217,6 +234,9 @@ class McpHttpEndpoint {
           )) {
         await _refreshLanHosts(http);
       }
+      if (_allowPrivateNetworkHosts) {
+        _allowPrivateNetworkHost(request.headers.value(HttpHeaders.hostHeader));
+      }
       if (request.uri.path != '/mcp') {
         request.response.statusCode = HttpStatus.notFound;
         await request.response.close();
@@ -274,6 +294,7 @@ class McpHttpEndpoint {
           for (final scheme in ['http', 'https'])
             for (final host in ['localhost', '127.0.0.1', '[::1]'])
               '$scheme://$host$suffix',
+          ..._configuredOrigins,
         });
       try {
         await connection.transport.handleRequest(request, body);
@@ -330,6 +351,36 @@ class McpHttpEndpoint {
       await server.close();
       rethrow;
     }
+  }
+
+  /// A Docker bridge hides the NAS LAN address from interfaces inside the
+  /// container. Accept literal RFC1918 hosts without weakening the public
+  /// domain allowlist: every request still needs the bearer token and browser
+  /// origins stay restricted to loopback/configured origins.
+  void _allowPrivateNetworkHost(String? rawHostHeader) {
+    if (rawHostHeader == null) return;
+    var host = rawHostHeader.trim().toLowerCase();
+    if (host.startsWith('[')) {
+      final end = host.indexOf(']');
+      if (end <= 1) return;
+      host = host.substring(1, end);
+    } else {
+      final colon = host.lastIndexOf(':');
+      if (colon > 0 && host.indexOf(':') == colon) {
+        host = host.substring(0, colon);
+      }
+    }
+    final address = InternetAddress.tryParse(host);
+    if (address == null || address.type != InternetAddressType.IPv4) return;
+    final b = address.rawAddress;
+    final private =
+        b[0] == 10 ||
+        (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
+        (b[0] == 192 && b[1] == 168);
+    if (!private) return;
+    _allowedHosts
+      ..add(host)
+      ..add('$host:$port');
   }
 }
 

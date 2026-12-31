@@ -20,6 +20,11 @@ import 'package:mui/mui.dart';
       title: l10n.assistant.toolGetTitle,
       description: l10n.assistant.toolGetDes,
     ),
+    .getRandomDiary => (
+      icon: LucideIcons.shuffle,
+      title: l10n.assistant.toolRandomTitle,
+      description: l10n.assistant.toolRandomDes,
+    ),
     .getDiaryLinks => (
       icon: LucideIcons.link,
       title: l10n.assistant.toolLinksTitle,

@@ -1,0 +1,174 @@
+name: Custom Server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/nas-server, main]
+    paths:
+      - 'server/**'
+      - 'packages/feature/moodiary_mcp/**'
+      - 'packages/feature/moodiary_sync/**'
+      - 'packages/feature_base/moodiary_tools/**'
+      - '.github/workflows/custom-server.yml'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  server-test-build:
+    name: Test & build Linux server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libstdc++-12-dev python3 xvfb \
+            libavformat-dev libavcodec-dev libavutil-dev libswscale-dev \
+            libjpeg-dev libsecret-1-dev libjsoncpp-dev
+
+      - name: Install rclone (static binary, no apt)
+        run: |
+          if ! command -v rclone >/dev/null; then
+            curl -fsSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o /tmp/rclone.zip
+            unzip -q /tmp/rclone.zip -d /tmp/rclone-install
+            sudo cp /tmp/rclone-install/rclone-*/rclone /usr/local/bin/rclone
+          fi
+          rclone version | head -1
+          command -v xvfb-run || echo '::warning::xvfb-run not found'
+
+      - name: Set up Flutter 3.50.1
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Set up pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target x86_64-unknown-linux-gnu
+          rustup default 1.99.1
+          echo "RUSTUP_TOOLCHAIN=1.99.1" >> "$GITHUB_ENV"
+
+      - name: Trim hooks not needed by the headless server
+        run: |
+          yq -i '
+            .hooks.user_defines.fast_image.build_assets = false |
+            .hooks.user_defines.fast_llama.build_assets = false |
+            .hooks.user_defines.fast_press.build_assets = false |
+            .hooks.user_defines.fast_zip.build_assets = false |
+            .hooks.user_defines.moodiary_mobile.licenses = false |
+            .hooks.user_defines.moodiary_desktop.licenses = false
+          ' pubspec.yaml
+
+      - name: Resolve workspace dependencies
+        run: flutter pub get
+
+      - name: Analyze server
+        run: dart analyze server
+
+      - name: Test server and MCP endpoint
+        run: flutter test server/test packages/feature/moodiary_mcp/test/endpoint_test.dart
+
+      - name: Build Linux release bundle
+        working-directory: server
+        run: flutter build linux --release --target lib/main.dart
+
+      - name: Start rclone WebDAV for E2EE test
+        run: |
+          rm -rf /tmp/moodiary-e2ee-webdav
+          mkdir -p /tmp/moodiary-e2ee-webdav
+          rclone serve webdav /tmp/moodiary-e2ee-webdav --addr 127.0.0.1:18081 \
+            --user moodiary --pass testpass > /tmp/rclone-e2ee.log 2>&1 &
+          sleep 2
+
+      - name: E2EE WebDAV unlock test
+        env:
+          MOODIARY_TEST_WEBDAV_URL: http://127.0.0.1:18081/
+          MOODIARY_TEST_WEBDAV_USER: moodiary
+          MOODIARY_TEST_WEBDAV_PASS: testpass
+        run: |
+          # flutter test does not put FRB's native libraries on the dynamic
+          # loader path; use the copies packaged by the Linux release build.
+          BUNDLE="$PWD/server/build/linux/x64/release/bundle"
+          mapfile -t libdirs < <(find "$BUNDLE" -type f \( -name 'libfastcore.so' -o -name 'libfastcrypto.so' \) -printf '%h\n' | sort -u)
+          printf 'native lib dirs:\n%s\n' "${libdirs[*]}"
+          if [ "${#libdirs[@]}" -eq 0 ]; then
+            echo 'FRB native libraries not found in release bundle' >&2
+            find "$BUNDLE" -maxdepth 3 -type f | sort | tail -80
+            exit 1
+          fi
+          export LD_LIBRARY_PATH="$(IFS=:; echo "${libdirs[*]}")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          flutter test server/test/e2ee_sync_test.dart
+
+      - name: WebDAV round-trip smoke test (two independent server instances)
+        run: bash server/tool/smoke_webdav.sh server/build/linux/x64/release/bundle/moodiary_server
+
+      - name: Upload Linux bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: moodiary-server-linux-x64
+          path: server/build/linux/x64/release/bundle
+          if-no-files-found: error
+
+  docker-image:
+    name: Build & push Docker image
+    needs: server-test-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Linux bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: moodiary-server-linux-x64
+          path: server/build/linux/x64/release/bundle
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          file: server/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/moodiary-nas:latest
+            ghcr.io/${{ github.repository_owner }}/moodiary-nas:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Moodiary NAS companion: official WebDAV sync, REST/MCP and random review
+
+      - name: Smoke test the Docker image
+        run: |
+          IMAGE="ghcr.io/${{ github.repository_owner }}/moodiary-nas:${{ github.sha }}"
+          docker pull "$IMAGE"
+          docker run -d --name moodiary-smoke -p 18787:8787 \
+            -e MOODIARY_API_TOKEN=smoke-token-0123456789 \
+            -e MOODIARY_MCP_ENABLED=false \
+            -e MOODIARY_SYNC_ENABLED=false \
+            "$IMAGE"
+          ok=0
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:18787/health; then ok=1; break; fi
+            sleep 1
+          done
+          docker logs moodiary-smoke || true
+          docker rm -f moodiary-smoke >/dev/null
+          test "$ok" = 1

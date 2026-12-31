@@ -30,7 +30,6 @@ import 'cloud_state.dart';
 import 'remote_keyfile.dart';
 import 'sync_keyfile.dart';
 
-@internal
 class IncrementalSyncEngine {
   final RemoteObjectStore backend;
 

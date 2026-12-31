@@ -669,6 +669,8 @@ class _Translations$assistant$en extends Translations$assistant$zh {
 	@override String get fileTooLarge => 'File is too large (max 512 KB)';
 	@override String get fileUnsupportedText => 'Unsupported file (plain text only)';
 	@override String fileLimitReached({required Object max}) => 'At most ${max} files can be attached';
+	@override String get toolRandomTitle => 'Random diary';
+	@override String get toolRandomDes => 'Read a random diary from your journal';
 }
 
 // Path: common
@@ -1165,6 +1167,13 @@ class _Translations$diary$en extends Translations$diary$zh {
 	@override String recyclePurgeMany({required Object count}) => 'Permanently delete ${count} diaries? This cannot be undone.';
 	@override String recyclePurgeAttachment({required Object photos}) => 'Includes ${photos}';
 	@override String get writeFirstDiary => 'Write your first diary';
+	@override String get randomReview => 'Random review';
+	@override String get randomReviewAnother => 'Another one';
+	@override String get randomReviewOpen => 'Open diary';
+	@override String get randomReviewEmpty => 'Nothing to look back on yet';
+	@override String get randomReviewEmptyHint => 'Write your first diary and come back here for a random memory.';
+	@override String get randomReviewRoundDone => 'That\'s every diary — starting another round';
+	@override String get randomReviewLoadFailed => 'Couldn\'t load a random diary';
 }
 
 // Path: editor

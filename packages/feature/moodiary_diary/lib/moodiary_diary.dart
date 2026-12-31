@@ -11,6 +11,7 @@ import 'src/presentation/manager/mobile_diary_manager_page.dart';
 import 'src/presentation/map/mobile_map_page.dart';
 import 'src/presentation/mood_insights/mobile_mood_insights_page.dart';
 import 'src/presentation/place/mobile_place_manager_page.dart';
+import 'src/presentation/random_review/mobile_random_review_page.dart';
 import 'src/presentation/recycle/mobile_recycle_page.dart';
 import 'src/presentation/search/mobile_search_page.dart';
 import 'src/presentation/tag/mobile_tag_manager_page.dart';
@@ -43,6 +44,7 @@ export 'src/presentation/organizer/desktop_organizer.dart'
     hide DesktopOrganizerPage, DesktopOrganizerState;
 export 'src/presentation/place/desktop_place_page.dart';
 export 'src/presentation/place/mobile_place_manager_page.dart';
+export 'src/presentation/random_review/mobile_random_review_page.dart';
 export 'src/presentation/recycle/desktop_recycle_page.dart';
 export 'src/presentation/recycle/mobile_recycle_page.dart';
 export 'src/presentation/search/desktop_search_page.dart';
@@ -94,6 +96,10 @@ List<RouteBase> diaryRoutes() => [
   moodiaryRoute(
     path: CalendarRoute.path,
     builder: (_, _) => const MobileCalendarPage(),
+  ),
+  moodiaryRoute(
+    path: RandomReviewRoute.path,
+    builder: (_, _) => const MobileRandomReviewPage(),
   ),
   moodiaryRoute(
     path: DiaryManagerRoute.path,

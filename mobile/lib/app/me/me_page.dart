@@ -379,6 +379,20 @@ class _RecallGrid extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _RecallTile(
+                icon: LucideIcons.shuffle,
+                label: l10n.diary.randomReview,
+                onTap: () => const RandomReviewRoute().push(context),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
       ],
     );
   }
