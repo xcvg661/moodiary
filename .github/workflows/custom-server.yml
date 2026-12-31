@@ -30,7 +30,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
-            libstdc++-12-dev python3 jq xvfb rclone
+            libstdc++-12-dev python3
+
+      - name: Install rclone (static binary, no apt)
+        run: |
+          if ! command -v rclone >/dev/null; then
+            curl -fsSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o /tmp/rclone.zip
+            unzip -q /tmp/rclone.zip -d /tmp/rclone-install
+            sudo cp /tmp/rclone-install/rclone-*/rclone /usr/local/bin/rclone
+          fi
+          rclone version | head -1
+          command -v xvfb-run || echo '::warning::xvfb-run not found'
 
       - name: Set up Flutter 3.50.1
         uses: subosito/flutter-action@v2
@@ -64,6 +74,21 @@ jobs:
 
       - name: Test server and MCP endpoint
         run: flutter test server/test packages/feature/moodiary_mcp/test/endpoint_test.dart
+
+      - name: Start rclone WebDAV for E2EE test
+        run: |
+          rm -rf /tmp/moodiary-e2ee-webdav
+          mkdir -p /tmp/moodiary-e2ee-webdav
+          rclone serve webdav /tmp/moodiary-e2ee-webdav --addr 127.0.0.1:18081 \
+            --user moodiary --pass testpass > /tmp/rclone-e2ee.log 2>&1 &
+          sleep 2
+
+      - name: E2EE WebDAV unlock test
+        env:
+          MOODIARY_TEST_WEBDAV_URL: http://127.0.0.1:18081/
+          MOODIARY_TEST_WEBDAV_USER: moodiary
+          MOODIARY_TEST_WEBDAV_PASS: testpass
+        run: flutter test server/test/e2ee_sync_test.dart
 
       - name: Build Linux release bundle
         working-directory: server
