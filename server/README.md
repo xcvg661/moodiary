@@ -1,6 +1,6 @@
 # Moodiary NAS 伴侣服务（定制版）
 
-这是基于 [ZhuJHua/moodiary](https://github.com/ZhuJHua/moodiary) `develop` 分支做的个人定制版服务，运行在飞牛 NAS（x86_64 Docker）上，让 **DSH / Hermes 等 Agent 能直接搜索、读取、写入你的缩写日记**，并附带一个轻量网页做**随机回顾**。数据同步仍然走官方的 WebDAV 增量同步引擎（含端到端加密）。
+这是基于 [ZhuJHua/moodiary](https://github.com/ZhuJHua/moodiary) `develop` 分支做的个人定制版服务，运行在飞牛 NAS（x86_64 Docker）上，让 **DSH / Hermes 等 Agent 能直接搜索、读取、写入你的日记**，并附带一个轻量网页做**随机回顾**。数据同步仍然走官方的 WebDAV 增量同步引擎（含端到端加密）。
 
 > 项目遵循 **AGPL-3.0**，修改后的源码保存在本 Fork：<https://github.com/xcvg661/moodiary>。
 

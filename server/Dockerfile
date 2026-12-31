@@ -25,6 +25,10 @@ RUN apt-get update \
         libsecret-1-0 \
         libjsoncpp25 \
         libnotify4 \
+        libavformat60 \
+        libavcodec60 \
+        libavutil58 \
+        libswscale7 \
         xvfb \
     && rm -rf /var/lib/apt/lists/*
 
