@@ -29,6 +29,7 @@ RUN apt-get update \
         libavcodec60 \
         libavutil58 \
         libswscale7 \
+        libjpeg-turbo8 \
         xvfb \
     && rm -rf /var/lib/apt/lists/*
 

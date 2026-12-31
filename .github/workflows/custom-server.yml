@@ -32,7 +32,7 @@ jobs:
             clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
             libstdc++-12-dev python3 xvfb \
             libavformat-dev libavcodec-dev libavutil-dev libswscale-dev \
-            libsecret-1-dev libjsoncpp-dev
+            libjpeg-dev libsecret-1-dev libjsoncpp-dev
 
       - name: Install rclone (static binary, no apt)
         run: |
