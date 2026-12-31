@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Moodiary · NAS</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="loginGate" class="gate">
+      <form id="loginForm" class="gate-card">
+        <div class="gate-mark">M</div>
+        <h1>Moodiary <span>NAS</span></h1>
+        <p>输入你的访问令牌，进入飞牛上的私人日记。</p>
+        <label for="tokenInput">API Token</label>
+        <input id="tokenInput" type="password" autocomplete="current-password" placeholder="MOODIARY_API_TOKEN" required />
+        <button type="submit" class="primary">进入日记</button>
+        <small id="loginError" class="error" hidden></small>
+        <small class="hint">令牌保存在这台设备的浏览器本地存储里，不会发给任何第三方。</small>
+      </form>
+    </div>
+
+    <div id="app" hidden>
+      <header class="top">
+        <div class="brand">
+          <div class="logo">M</div>
+          <div>
+            <h1>Moodiary <span>NAS</span></h1>
+            <p>你的私人日记 · 常驻飞牛</p>
+          </div>
+        </div>
+        <div class="status">
+          <span id="syncDot" class="dot"></span>
+          <span id="syncText">读取同步状态…</span>
+          <button id="syncBtn" class="ghost" title="立即拉取并推送 WebDAV">同步</button>
+          <button id="logoutBtn" class="linkish" title="清除本机保存的令牌">退出</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-head">
+            <div>
+              <span class="kicker">随机回顾</span>
+              <h2>和过去的自己，不期而遇</h2>
+            </div>
+            <div class="filters">
+              <label><input id="onThisDay" type="checkbox" /> 往年今日</label>
+              <label><input id="olderOnly" type="checkbox" /> 只看一年前</label>
+            </div>
+          </div>
+          <article id="randomCard" class="diary-card placeholder">正在翻开一页旧日记…</article>
+          <div class="actions">
+            <button id="randomBtn" class="primary">🎲 换一篇</button>
+            <button id="openDetailBtn" class="ghost" hidden>查看完整页面</button>
+            <span id="randomMeta" class="meta"></span>
+          </div>
+        </section>
+
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>日记</h3>
+              <span id="searchMeta" class="meta"></span>
+            </div>
+            <form id="searchForm" class="search-row">
+              <input id="searchInput" type="search" placeholder="搜索内容、主题或关键词…" autocomplete="off" />
+              <button type="submit" class="ghost">搜索</button>
+            </form>
+            <div id="diaryList" class="diary-list"></div>
+            <button id="loadMore" class="ghost more" hidden>加载更多</button>
+          </section>
+
+          <section class="panel compose">
+            <div class="panel-head">
+              <h3>写一篇</h3>
+              <span class="meta">支持 Markdown</span>
+            </div>
+            <form id="composeForm">
+              <textarea id="composeText" rows="9" placeholder="# 今天想记下什么？&#10;&#10;写在这里，保存后会同步到手机上的 Moodiary。" required></textarea>
+              <div class="row">
+                <label>时间
+                  <input id="composeTime" type="datetime-local" />
+                </label>
+                <label>心情
+                  <select id="composeMood">
+                    <option value="">不指定</option>
+                    <option value="great">很棒</option>
+                    <option value="good">不错</option>
+                    <option value="okay">一般</option>
+                    <option value="bad">不太好</option>
+                    <option value="awful">很糟</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label>标签
+                  <input id="composeTags" type="text" placeholder="用逗号分隔，例如：AI总结, 周记" autocomplete="off" />
+                </label>
+                <label>分类
+                  <select id="composeCategory"><option value="">未分类</option></select>
+                </label>
+              </div>
+              <div class="form-foot">
+                <span id="composeHint" class="meta"></span>
+                <button id="composeBtn" type="submit" class="primary">写入日记</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+
+      <div id="modal" class="modal" hidden>
+        <div class="modal-backdrop" data-close></div>
+        <article class="modal-card" role="dialog" aria-modal="true" aria-label="日记全文">
+          <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+          <div id="modalBody"></div>
+        </article>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+      <footer class="foot">Moodiary NAS · 数据通过官方 WebDAV 同步引擎读写</footer>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

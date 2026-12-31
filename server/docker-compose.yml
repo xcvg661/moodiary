@@ -1,0 +1,18 @@
+services:
+  moodiary-nas:
+    image: ghcr.io/xcvg661/moodiary-nas:latest
+    container_name: moodiary-nas
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      MOODIARY_DATA_DIR: /data
+    ports:
+      # 浏览器 / REST API；不想分端口可只留 MCP 8765。
+      - "8787:8787"
+      # DSH / Hermes 等 Agent 的 MCP Streamable HTTP 端点。
+      - "8765:8765"
+    volumes:
+      # 你的日记数据库、同步密钥与 token 都会保存在 ./data 中；注意备份并限制访问。
+      - ./data:/data

@@ -16,6 +16,8 @@ class McpHttpEndpoint {
     DateTime Function()? now,
     InternetAddress? Function(HttpRequest)? remoteAddress,
     Future<List<String>> Function()? listLanHosts,
+    Set<String> allowedHosts = const {},
+    Set<String> allowedOrigins = const {},
   }) : _now = now ?? DateTime.now,
        _listLanHosts =
            listLanHosts ??
@@ -25,7 +27,9 @@ class McpHttpEndpoint {
            }),
        _remoteAddress =
            remoteAddress ??
-           ((request) => request.connectionInfo?.remoteAddress);
+           ((request) => request.connectionInfo?.remoteAddress),
+       _configuredHosts = Set.unmodifiable({...allowedHosts}),
+       _configuredOrigins = Set.unmodifiable({...allowedOrigins});
 
   static const maxIncomingMessageBytes = 24 * 1024 * 1024;
 
@@ -37,6 +41,8 @@ class McpHttpEndpoint {
   final DateTime Function() _now;
   final Future<List<String>> Function() _listLanHosts;
   final InternetAddress? Function(HttpRequest) _remoteAddress;
+  final Set<String> _configuredHosts;
+  final Set<String> _configuredOrigins;
   void Function(List<Uri>)? onEndpointsChanged;
   final Map<String, _AuthFailures> _authFailures = {};
   final Map<String, _Connection> _sessions = {};
@@ -87,7 +93,13 @@ class McpHttpEndpoint {
   }
 
   void _setHosts(HttpServer http, List<String> lanHosts) {
-    final hosts = <String>{'localhost', '127.0.0.1', '[::1]', ...lanHosts};
+    final hosts = <String>{
+      'localhost',
+      '127.0.0.1',
+      '[::1]',
+      ...lanHosts,
+      ..._configuredHosts,
+    };
     _allowedHosts
       ..clear()
       ..addAll({
@@ -274,6 +286,7 @@ class McpHttpEndpoint {
           for (final scheme in ['http', 'https'])
             for (final host in ['localhost', '127.0.0.1', '[::1]'])
               '$scheme://$host$suffix',
+          ..._configuredOrigins,
         });
       try {
         await connection.transport.handleRequest(request, body);

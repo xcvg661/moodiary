@@ -1,0 +1,9 @@
+.dart_tool/
+build/linux/x64/debug/
+build/linux/x64/profile/
+build/linux/x64/release/obj/
+build/linux/x64/release/flutter_assets/
+build/linux/x64/release/intermediates_do_not_run/
+.env
+data/
+test/

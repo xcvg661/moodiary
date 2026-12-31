@@ -11,7 +11,6 @@ import 'sync.dart';
 import 'sync_key_manager.dart';
 import 'sync_keyfile.dart';
 
-@internal
 class CloudChangedException extends SyncException {
   CloudChangedException() : super(l10n.sync.cloudChanged, kind: .manifestRace);
 }
@@ -119,7 +118,6 @@ bool _appObject(String key) =>
     !key.contains('\\') &&
     !key.split('/').any((p) => p == '.' || p == '..');
 
-@internal
 abstract final class CloudStateClassifier {
   static const statePath = 'manifest.json#state';
   static Future<Uint8List> source(

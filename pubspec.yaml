@@ -8,6 +8,7 @@ environment:
 workspace:
   - mobile
   - desktop
+  - server
   - packages/*/*
 
 melos:
@@ -88,5 +89,4 @@ dev_dependencies:
   moodiary_data: 0.0.1
   mui: 0.0.1
   sqlite3_vec: 0.1.3
-
 
