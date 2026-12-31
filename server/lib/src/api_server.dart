@@ -80,6 +80,9 @@ class ApiServer {
       listLanHosts: _lanHosts,
       allowedHosts: config.publicHosts,
       allowedOrigins: config.allowedOrigins,
+      // Docker bridge containers do not see the NAS LAN address, so accept
+      // literal private-network Host headers (token still required).
+      allowPrivateNetworkHosts: true,
     );
     try {
       await endpoint.start(

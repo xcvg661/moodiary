@@ -88,7 +88,13 @@ jobs:
           MOODIARY_TEST_WEBDAV_URL: http://127.0.0.1:18081/
           MOODIARY_TEST_WEBDAV_USER: moodiary
           MOODIARY_TEST_WEBDAV_PASS: testpass
-        run: flutter test server/test/e2ee_sync_test.dart
+        run: |
+          # flutter test does not add native-asset build outputs to the dynamic
+          # loader path; FRB opens libfastcore.so/libfastcrypto.so by name.
+          mapfile -t libdirs < <(find . -type f \( -name 'libfastcore.so' -o -name 'libfastcrypto.so' \) -printf '%h\n' | sort -u)
+          printf 'native lib dirs:\n%s\n' "${libdirs[*]}"
+          export LD_LIBRARY_PATH="$(IFS=:; echo "${libdirs[*]}")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          flutter test server/test/e2ee_sync_test.dart
 
       - name: Build Linux release bundle
         working-directory: server
