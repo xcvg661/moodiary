@@ -50,6 +50,9 @@ Future<_Reply> _request(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // flutter_test replaces HttpClient with a 400-returning fake by default.
+  // These tests exercise a real loopback HTTP server, so restore dart:io.
+  HttpOverrides.global = null;
   late Directory temp;
   late MoodiaryRuntime runtime;
   late ApiServer server;
