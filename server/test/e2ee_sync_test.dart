@@ -135,11 +135,10 @@ void main() {
         operation.release();
         await keyLog.dispose();
       }
+      final encryptedManifest = await remoteGet('moodiary/manifest.json');
       expect(
-        utf8.decode(await remoteGet('moodiary/manifest.json')).startsWith(
-          'MD-ENC-V2\n',
-        ),
-        isTrue,
+        encryptedManifest.sublist(0, 10),
+        utf8.encode('MD-ENC-V2\n'),
       );
 
       // Simulate a cold server start: no DEK cached, only the passphrase.
@@ -177,7 +176,7 @@ void main() {
       expect(synced.ok, isTrue, reason: synced.message);
 
       final objectBytes = await remoteGet('moodiary/diary/$newId.json');
-      expect(utf8.decode(objectBytes).startsWith('MD-ENC-V2\n'), isTrue);
+      expect(objectBytes.sublist(0, 10), utf8.encode('MD-ENC-V2\n'));
       final decoded = await (await SyncCipher.current()).decode(
         'diary/$newId.json',
         objectBytes,
