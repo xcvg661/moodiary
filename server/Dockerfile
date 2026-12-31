@@ -36,6 +36,7 @@ RUN apt-get update \
 COPY build/linux/x64/release/bundle/ /opt/moodiary/
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && chmod 0755 /opt/moodiary/moodiary_server \
     && mkdir -p /data
 
 WORKDIR /opt/moodiary
