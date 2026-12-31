@@ -347,5 +347,7 @@
   "addContextImage": "Image",
   "fileTooLarge": "File is too large (max 512 KB)",
   "fileUnsupportedText": "Unsupported file (plain text only)",
-  "fileLimitReached": "At most {max} files can be attached"
+  "fileLimitReached": "At most {max} files can be attached",
+  "toolRandomTitle": "Random diary",
+  "toolRandomDes": "Read a random diary from your journal"
 }

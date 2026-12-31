@@ -333,5 +333,12 @@
   "recyclePurgeCount": "彻底删除 {count} 篇",
   "recyclePurgeMany": "将永久删除 {count} 篇日记。此操作不可恢复。",
   "recyclePurgeAttachment": "含 {photos}附件",
-  "writeFirstDiary": "写第一篇日记"
+  "writeFirstDiary": "写第一篇日记",
+  "randomReview": "随机回顾",
+  "randomReviewAnother": "换一篇",
+  "randomReviewOpen": "查看原文",
+  "randomReviewEmpty": "还没有可以回顾的日记",
+  "randomReviewEmptyHint": "写下第一篇日记后，就能在这里随机重温。",
+  "randomReviewRoundDone": "已看完一轮，重新开始",
+  "randomReviewLoadFailed": "随机回顾加载失败"
 }

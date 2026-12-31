@@ -20,6 +20,7 @@ class DesktopAssistantToolsPage extends StatelessWidget {
         .forgetFact => context.l10n.assistant.memoryTitle,
         .searchDiaries ||
         .getDiary ||
+        .getRandomDiary ||
         .getStats ||
         .getDiaryLinks ||
         .listTags ||

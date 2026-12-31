@@ -71,6 +71,7 @@ class AssistantToolSpec {
     final int count = switch (tool) {
       .searchDiaries => data['total'] as int? ?? 0,
       .getDiary => (data['diaries'] as List?)?.length ?? 0,
+      .getRandomDiary => data['diary'] == null ? 0 : 1,
       .getStats => data['visibleDiaries'] as int? ?? 0,
       .listCategories => (data['categories'] as List?)?.length ?? 0,
       .listTags => (data['tags'] as List?)?.length ?? 0,
@@ -82,6 +83,11 @@ class AssistantToolSpec {
     };
     if (tool == AssistantTool.getDiary) {
       return l10n.assistant.toolRead(count: count);
+    }
+    if (tool == AssistantTool.getRandomDiary) {
+      return count == 0
+          ? l10n.assistant.toolNoMatch
+          : l10n.assistant.toolRead(count: 1);
     }
     if (tool == AssistantTool.searchDiaries) {
       return AssistantToolRegistry._querySummary(count, input);

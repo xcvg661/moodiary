@@ -220,6 +220,12 @@ class CalendarRoute extends MoodiaryRouteBase {
   const CalendarRoute() : super(path);
 }
 
+class RandomReviewRoute extends MoodiaryRouteBase {
+  static const String path = '/random-review';
+
+  const RandomReviewRoute() : super(path);
+}
+
 class DiaryGraphRoute extends MoodiaryRouteBase {
   static const String path = '/graph';
 

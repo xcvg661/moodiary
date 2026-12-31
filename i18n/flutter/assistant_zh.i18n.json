@@ -347,5 +347,7 @@
   "addContextImage": "图片",
   "fileTooLarge": "文件过大（上限 512 KB）",
   "fileUnsupportedText": "不支持的文件（仅支持纯文本）",
-  "fileLimitReached": "最多只能附加 {max} 个文件"
+  "fileLimitReached": "最多只能附加 {max} 个文件",
+  "toolRandomTitle": "随机回顾",
+  "toolRandomDes": "随机抽一篇日记来读"
 }

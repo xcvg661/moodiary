@@ -829,6 +829,80 @@ class DiaryRepository {
     return _assemble(rows);
   }
 
+  /// Picks one random visible diary, or null when none matches.
+  ///
+  /// [excludeIds] skips ids the caller has already seen. [olderThanDays]
+  /// keeps diaries at least that many days old. [onThisDay] keeps diaries
+  /// from the same month and day in an earlier year (local time). [now]
+  /// defaults to the current local time; [random] overrides the generator.
+  Future<Diary?> getRandomDiary({
+    Iterable<String> excludeIds = const [],
+    int? olderThanDays,
+    bool onThisDay = false,
+    DateTime? now,
+    Random? random,
+  }) async {
+    if (olderThanDays != null && olderThanDays < 1) {
+      throw ArgumentError.value(
+        olderThanDays,
+        'olderThanDays',
+        'must be at least 1',
+      );
+    }
+    final reference = (now ?? DateTime.now()).toLocal();
+    final d = _db.diaries;
+    var where = d.show.equals(1);
+    if (olderThanDays != null) {
+      final cutoff = reference.subtract(Duration(days: olderThanDays));
+      // Inclusive: a diary exactly [olderThanDays] old still counts.
+      where = where & d.time.isSmallerThanValue(dbTime(cutoff) + 1);
+    }
+    if (onThisDay) {
+      final match = await _onThisDayFilter(reference);
+      if (match == null) return null;
+      where = where & match;
+    }
+    final rows =
+        await (_db.selectOnly(d)
+              ..addColumns([d.id])
+              ..where(where))
+            .get();
+    final excluded = excludeIds.toSet();
+    final candidates = [
+      for (final row in rows)
+        if (!excluded.contains(row.read(d.id))) row.read(d.id)!,
+    ];
+    if (candidates.isEmpty) return null;
+    final pick = candidates[(random ?? Random()).nextInt(candidates.length)];
+    return getDiaryByBusinessId(pick);
+  }
+
+  Future<Expression<bool>?> _onThisDayFilter(DateTime reference) async {
+    final d = _db.diaries;
+    final oldest =
+        await (_db.select(d)
+              ..where((d) => d.show.equals(1))
+              ..orderBy([(d) => OrderingTerm.asc(d.time)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (oldest == null) return null;
+    final firstYear = dbToTime(oldest.time).toLocal().year;
+    Expression<bool>? match;
+    for (var year = firstYear; year < reference.year; year++) {
+      final start = DateTime(year, reference.month, reference.day);
+      // Skip dates that do not exist that year, e.g. February 29.
+      if (start.month != reference.month || start.day != reference.day) {
+        continue;
+      }
+      final end = DateTime(year, reference.month, reference.day + 1);
+      final day =
+          d.time.isBiggerOrEqualValue(dbTime(start)) &
+          d.time.isSmallerThanValue(dbTime(end));
+      match = match == null ? day : match | day;
+    }
+    return match;
+  }
+
   Future<List<Diary>> getAllDiaries() async {
     return _assemble(await _db.select(_db.diaries).get());
   }

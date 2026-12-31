@@ -1873,6 +1873,12 @@ class Translations$assistant$zh {
 
 	/// zh: '最多只能附加 {max} 个文件'
 	String fileLimitReached({required Object max}) => '最多只能附加 ${max} 个文件';
+
+	/// zh: '随机回顾'
+	String get toolRandomTitle => '随机回顾';
+
+	/// zh: '随机抽一篇日记来读'
+	String get toolRandomDes => '随机抽一篇日记来读';
 }
 
 // Path: common
@@ -3251,6 +3257,27 @@ class Translations$diary$zh {
 
 	/// zh: '写第一篇日记'
 	String get writeFirstDiary => '写第一篇日记';
+
+	/// zh: '随机回顾'
+	String get randomReview => '随机回顾';
+
+	/// zh: '换一篇'
+	String get randomReviewAnother => '换一篇';
+
+	/// zh: '查看原文'
+	String get randomReviewOpen => '查看原文';
+
+	/// zh: '还没有可以回顾的日记'
+	String get randomReviewEmpty => '还没有可以回顾的日记';
+
+	/// zh: '写下第一篇日记后，就能在这里随机重温。'
+	String get randomReviewEmptyHint => '写下第一篇日记后，就能在这里随机重温。';
+
+	/// zh: '已看完一轮，重新开始'
+	String get randomReviewRoundDone => '已看完一轮，重新开始';
+
+	/// zh: '随机回顾加载失败'
+	String get randomReviewLoadFailed => '随机回顾加载失败';
 }
 
 // Path: editor

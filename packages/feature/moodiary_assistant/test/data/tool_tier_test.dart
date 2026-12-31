@@ -8,6 +8,7 @@ void main() {
       const tiers = {
         AssistantTool.searchDiaries: AssistantToolTier.read,
         AssistantTool.getDiary: AssistantToolTier.read,
+        AssistantTool.getRandomDiary: AssistantToolTier.read,
         AssistantTool.getStats: AssistantToolTier.read,
         AssistantTool.getDiaryLinks: AssistantToolTier.read,
         AssistantTool.listTags: AssistantToolTier.read,

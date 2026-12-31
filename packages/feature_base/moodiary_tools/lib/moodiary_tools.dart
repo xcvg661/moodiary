@@ -14,6 +14,7 @@ export 'src/tools/diary_time.dart';
 export 'src/tools/diary_tools.dart' hide diaryTools;
 export 'src/tools/moodiary_tools.dart';
 export 'src/tools/output_schemas.dart';
+export 'src/tools/random_tools.dart' hide randomTools;
 export 'src/tools/stats_payloads.dart';
 export 'src/tools/tool_def.dart';
 export 'src/tools/tool_values.dart';
