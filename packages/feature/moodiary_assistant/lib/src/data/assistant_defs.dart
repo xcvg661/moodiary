@@ -10,6 +10,8 @@ enum AssistantTool {
 
   getDiary('get_diary'),
 
+  getRandomDiary('get_random_diary'),
+
   getStats('get_stats'),
 
   getDiaryLinks('get_diary_links'),

@@ -341,5 +341,12 @@
   "recyclePurgeCount": "Delete permanently ({count})",
   "recyclePurgeMany": "Permanently delete {count} diaries? This cannot be undone.",
   "recyclePurgeAttachment": "Includes {photos}",
-  "writeFirstDiary": "Write your first diary"
+  "writeFirstDiary": "Write your first diary",
+  "randomReview": "Random review",
+  "randomReviewAnother": "Another one",
+  "randomReviewOpen": "Open diary",
+  "randomReviewEmpty": "Nothing to look back on yet",
+  "randomReviewEmptyHint": "Write your first diary and come back here for a random memory.",
+  "randomReviewRoundDone": "That's every diary — starting another round",
+  "randomReviewLoadFailed": "Couldn't load a random diary"
 }

@@ -1158,6 +1158,126 @@ void main() {
     await repo.insertADiary(makeDiary('d2', '香蕉'));
     expect((await search('香蕉')).map((d) => d.id), ['d2']);
   });
+
+  group('随机回顾', () {
+    freshDatabasePerTest();
+
+    test('空库返回 null', () async {
+      expect(await repo.getRandomDiary(now: DateTime(2026, 6, 15, 10)), isNull);
+      expect(await repo.getRandomDiary(onThisDay: true), isNull);
+    });
+
+    test('回收站不返回', () async {
+      await repo.insertADiary(makeDiary('hidden', '回收站', show: false));
+      expect(await repo.getRandomDiary(), isNull);
+      await repo.insertADiary(makeDiary('visible', '可见'));
+      for (var i = 0; i < 20; i++) {
+        expect((await repo.getRandomDiary())?.id, 'visible');
+      }
+      expect(await repo.getRandomDiary(onThisDay: true), isNull);
+    });
+
+    test('excludeIds 生效，全部排除后返回 null', () async {
+      await repo.insertDiaries([makeDiary('a', 'A'), makeDiary('b', 'B')]);
+      for (var i = 0; i < 20; i++) {
+        expect((await repo.getRandomDiary(excludeIds: ['a']))?.id, 'b');
+        expect((await repo.getRandomDiary(excludeIds: ['b']))?.id, 'a');
+      }
+      expect(await repo.getRandomDiary(excludeIds: ['a', 'b']), isNull);
+      expect(await repo.getRandomDiary(excludeIds: {'a', 'b'}), isNull);
+    });
+
+    test('olderThanDays 生效', () async {
+      final now = DateTime(2026, 3, 20, 12);
+      await repo.insertDiaries([
+        makeDiary('old', '旧', time: now.subtract(const Duration(days: 10))),
+        makeDiary('recent', '新', time: now.subtract(const Duration(days: 3))),
+        makeDiary('today', '今天', time: now),
+      ]);
+      expect(
+        (await repo.getRandomDiary(olderThanDays: 7, now: now))?.id,
+        'old',
+      );
+      final eligible = <String>{};
+      for (var i = 0; i < 40; i++) {
+        final diary = await repo.getRandomDiary(olderThanDays: 3, now: now);
+        if (diary != null) eligible.add(diary.id);
+      }
+      expect(eligible, {'old', 'recent'});
+      expect(await repo.getRandomDiary(olderThanDays: 30, now: now), isNull);
+      expect(() => repo.getRandomDiary(olderThanDays: 0), throwsArgumentError);
+    });
+
+    test('onThisDay 只返回往年同月同日', () async {
+      final now = DateTime(2026, 6, 15, 10);
+      await repo.insertDiaries([
+        makeDiary('match-2024', '往年', time: DateTime(2024, 6, 15, 8)),
+        makeDiary('match-2025', '去年', time: DateTime(2025, 6, 15, 23, 59)),
+        makeDiary('this-year', '今年', time: DateTime(2026, 6, 15, 9)),
+        makeDiary('other-day', '前一天', time: DateTime(2025, 6, 14, 12)),
+        makeDiary('other-month', '别的月', time: DateTime(2025, 7, 15, 12)),
+        makeDiary(
+          'hidden-on-day',
+          '回收站',
+          time: DateTime(2024, 6, 15),
+          show: false,
+        ),
+      ]);
+      final seen = <String>{};
+      for (var i = 0; i < 20; i++) {
+        final diary = await repo.getRandomDiary(
+          onThisDay: true,
+          excludeIds: seen,
+          now: now,
+        );
+        if (diary == null) break;
+        seen.add(diary.id);
+      }
+      expect(seen, {'match-2024', 'match-2025'});
+      expect(
+        await repo.getRandomDiary(onThisDay: true, excludeIds: seen, now: now),
+        isNull,
+      );
+    });
+
+    test('onThisDay 在闰日跳过不存在的往年日期', () async {
+      final now = DateTime(2028, 2, 29, 12);
+      await repo.insertDiaries([
+        makeDiary('leap', '闰日', time: DateTime(2024, 2, 29, 8)),
+        makeDiary('feb-28', '前一天', time: DateTime(2025, 2, 28, 8)),
+        makeDiary('mar-1', '后一天', time: DateTime(2025, 3, 1, 8)),
+      ]);
+      expect(
+        (await repo.getRandomDiary(onThisDay: true, now: now))?.id,
+        'leap',
+      );
+    });
+
+    test('onThisDay 与 olderThanDays 同时生效', () async {
+      final now = DateTime(2026, 6, 15, 10);
+      await repo.insertDiaries([
+        makeDiary('old-match', '旧', time: DateTime(2024, 6, 15, 8)),
+        makeDiary('new-match', '新', time: DateTime(2025, 6, 15, 8)),
+        makeDiary('old-other', '旧', time: DateTime(2024, 6, 14, 8)),
+      ]);
+      expect(
+        (await repo.getRandomDiary(
+          onThisDay: true,
+          olderThanDays: 400,
+          now: now,
+        ))?.id,
+        'old-match',
+      );
+      expect(
+        await repo.getRandomDiary(
+          onThisDay: true,
+          olderThanDays: 800,
+          now: now,
+        ),
+        isNull,
+      );
+    });
+  });
 }
 
 class _AfterBatchRead extends QueryInterceptor {

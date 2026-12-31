@@ -293,6 +293,8 @@ void main() {
             'title',
           ),
         ('get_diary', {'ids': 'not an array'}, 'ids'),
+        ('get_random_diary', {'olderThanDays': 0}, 'olderThanDays'),
+        ('get_random_diary', {'onThisDay': 'yes'}, 'onThisDay'),
         ('search_diaries', {'excerpt': 'short'}, 'excerpt'),
       ];
       for (final (name, arguments, field) in invalidCalls) {
